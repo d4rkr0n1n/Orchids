@@ -20,16 +20,17 @@ Cloud Functions (`functions/`, Node 16, Firebase project `imageupload-d5819`):
 - `npm run deploy`: deploy the functions (`firebase deploy --only functions`)
 - `npm run logs`: show function logs
 
-Known issues in the tooling:
+Testing and tooling notes:
 - Tests in `test/` mirror the `lib/` layout and cover only code that runs without Firebase: models, the static catalog data, and simple widgets. Almost every screen imports a chain that reaches Firebase, or code that no longer compiles (see the next item), so screens have no tests yet.
 - `pubspec.lock` was resolved with an older Flutter SDK. On newer Flutter, `ElevatedButton.styleFrom(primary:)` (`features/auth/registration_screen.dart`, `features/cart/order_done.dart`) and `TextTheme.headline6` (`features/search/search_screen.dart`) no longer exist, so `flutter analyze` reports 4 errors and any test that imports those files fails to compile.
 - In `pubspec.yaml`, `flutter_lints` is indented under `flutter_icons:` instead of `dev_dependencies:`. So it is never installed, and `analysis_options.yaml` (`include: package:flutter_lints/flutter.yaml`) cannot resolve it until this is fixed.
+- Running `flutter pub get` on a newer Flutter SDK rewrites `pubspec.lock` (SDK-pinned packages), adds an `analyzer: exclude:` block to `analysis_options.yaml`, and regenerates the desktop plugin registrants under `linux/`, `macos/` and `windows/`. Restore those files (`git checkout -- pubspec.lock analysis_options.yaml linux macos windows`) unless upgrading the SDK is the task.
 
 ## Architecture
 
 **Layout.** `lib/main.dart` is the entry point. `app/` holds the route table and the splash screen. `core/` holds constants, config, utilities and shared widgets (app bar, drawer). `data/` holds `models/` and the Firestore `services/`. `providers/` holds the `ChangeNotifier`s. `features/<name>/` holds the screens for one area: auth, profile, home, category, catalog, section, product, cart (including checkout), orders, search. Internal imports use `package:orchids/...`.
 
-**Startup and navigation.** `main.dart` initializes Firebase and wraps the app in a `MultiProvider` with `AuthProvider` and `CartProvider`. It also sets up FCM foreground handling through `core/utils/notification_services.dart`. `SplashScreen` waits 3 seconds and then goes to `LoginScreen`. Named routes live in `app/route.dart` (`MyRoutes.generateRoute`), where each screen exposes a `static const routeName`. Only a few screens are registered there. Most screens (category, product detail, cart, orders) are opened with `Navigator.push(MaterialPageRoute(...))`. A new named route has to be added to the `switch` in `app/route.dart`.
+**Startup and navigation.** `main.dart` initializes Firebase and wraps the app in a `MultiProvider` with `AuthProvider` and `CartProvider`. It also sets up FCM foreground handling through `core/utils/notification_services.dart`. `SplashScreen` waits 3 seconds and then goes to `LoginScreen`. Named routes live in `app/route.dart` (`MyRoutes.generateRoute`), where each screen exposes a `static const routeName`. Only a few screens are registered there. Most screens (category, product detail, cart, orders) are opened with `Navigator.push(MaterialPageRoute(...))`. A new named route has to be added to the `switch` in `app/route.dart`. There are two `ProductScreen` classes: `app/route.dart` uses the one in `features/product/`. `features/category/product_screen.dart` is an unused copy with the same class name, so check which one you import.
 
 **Auth.** Phone OTP via Firebase Auth (`features/auth/`: `login_view.dart` → `otp_screen.dart` → `landing_screen.dart` → `registration_screen.dart`). Profile data is stored in `users/{uid}`. FCM device tokens are stored in `users/{uid}/tokens/{token}` (the token is the doc id; written in `features/home/homescreen.dart`).
 
