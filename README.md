@@ -63,17 +63,18 @@ npm run deploy   # deploy to the Firebase project in .firebaserc
 
 ```
 lib/
-  main.dart          App entry: Firebase setup, providers, notifications
-  route.dart         Named routes
-  auth/              Login, OTP, registration, profile, order cancellation
-  screens/           Home, category, product, cart, checkout, orders
-  provider/          AuthProvider, CartProvider (ChangeNotifier)
-  services/          Firestore helpers for cart, orders, users
-  modal/             Data models
-  utils/             Location, notifications, search
-  commonwidgets/     Shared widgets
-functions/           Firebase Cloud Functions (Node.js)
-assets/, fonts/      Images and the OpenSans font
+  main.dart            App entry: Firebase setup, providers, notifications
+  app/                 Route table and splash screen
+  core/                Constants, config, utilities, shared widgets (app bar, drawer)
+  data/
+    models/            Data models and static catalog content
+    services/          Firestore helpers for cart, orders, users
+  providers/           AuthProvider, CartProvider (ChangeNotifier)
+  features/            One folder per area: auth, profile, home, category,
+                       catalog, section, product, cart, orders, search
+test/                  Unit and widget tests, mirroring lib/
+functions/             Firebase Cloud Functions (Node.js)
+assets/, fonts/        Images and the OpenSans font
 ```
 
 ## Firestore collections
