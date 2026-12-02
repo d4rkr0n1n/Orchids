@@ -3,11 +3,11 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
-import 'package:orchids/provider/auth_provider.dart';
-import 'package:orchids/provider/cart_provider.dart';
-import 'package:orchids/route.dart';
-import 'package:orchids/splash_screen.dart';
-import 'package:orchids/utils/notification_services.dart';
+import 'package:orchids/providers/auth_provider.dart';
+import 'package:orchids/providers/cart_provider.dart';
+import 'package:orchids/app/route.dart';
+import 'package:orchids/app/splash_screen.dart';
+import 'package:orchids/core/utils/notification_services.dart';
 import 'package:provider/provider.dart';
 
 void main() async {
